@@ -26,6 +26,11 @@
     <span><strong>New Year's Countdown</strong><small>Count down to midnight on 1 January</small></span>
     <span class="arrow">→</span>
   </button>
+  <button class="newyear-button test-button" id="test-newyear">
+    <span class="newyear-icon">▶</span>
+    <span><strong>TEST New Year's Countdown</strong><small>Run a 5-second test, including the full celebration screen</small></span>
+    <span class="arrow">→</span>
+  </button>
   <div class="status-row">
     <div><span class="status-dot" id="status-dot"></span><span id="status">Display ready</span></div>
     <button class="stop-button" id="stop">STOP / CLEAR</button>
@@ -48,12 +53,18 @@ document.querySelectorAll("[data-seconds]").forEach(button => {
   button.addEventListener("click", () => send("/api/start", {seconds: Number(button.dataset.seconds)}));
 });
 document.getElementById("newyear").addEventListener("click", () => send("/api/start", {mode: "newyear"}));
+document.getElementById("test-newyear").addEventListener("click", () => send("/api/start", {mode: "test_newyear"}));
 document.getElementById("stop").addEventListener("click", () => send("/api/stop"));
 async function refresh() {
   try {
     const s = await (await fetch("/api/state")).json();
     const active = s.mode === "countdown" || s.mode === "newyear";
-    document.getElementById("status").textContent = active ? (s.mode === "newyear" ? "New Year's countdown running" : `${s.duration}-second countdown running`) : (s.mode === "finished" ? "Countdown finished" : "Display ready");
+    let status = "Display ready";
+    if (active && s.is_newyear && s.duration === 5) status = "New Year's test running";
+    else if (active && s.mode === "newyear") status = "New Year's countdown running";
+    else if (active) status = `${s.duration}-second countdown running`;
+    else if (s.mode === "finished") status = "Countdown finished";
+    document.getElementById("status").textContent = status;
     document.getElementById("status-dot").classList.toggle("active", active);
   } catch (e) {
     document.getElementById("status").textContent = "Cannot reach countdown server";
