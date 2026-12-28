@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QLC+ Show Control</title>
+<style>
+:root{color-scheme:dark;--bg:#090d14;--panel:#131c29;--line:#263448;--muted:#91a1b7;--green:#18a765;--red:#d94343;--blue:#3478db}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#17283c 0,#090d14 58%);font-family:Arial,Helvetica,sans-serif;color:#f4f7fb;padding:24px}
+main{max-width:900px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,36px);margin:0;letter-spacing:.04em}
+.sub{color:var(--muted);font-size:12px;letter-spacing:.16em;margin-top:7px}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}
+.header-right{display:flex;align-items:center;gap:24px}
+.clock{text-align:right;min-width:150px}
+.clock-time{font-size:clamp(24px,3vw,32px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#f4f7fb}
+.clock-label{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-top:3px}
+.dot{width:10px;height:10px;border-radius:50%;background:#667085;box-shadow:0 0 12px currentColor}
+.dot.online{background:#27cf83;color:#27cf83}.dot.offline{background:#e05252;color:#e05252}
+.connect{background:#1d2b3d;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:22px}
+.connect label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.connection-row{display:flex;gap:10px}
+input{flex:1;min-width:0;background:#080e17;color:white;border:1px solid #34445b;border-radius:10px;padding:13px;font-size:16px}
+button{border:0;border-radius:12px;color:white;font-weight:800;cursor:pointer;transition:filter .15s,transform .08s}
+button:active{transform:scale(.98)}button:hover{filter:brightness(1.12)}
+.connect button{background:var(--blue);padding:0 22px;font-size:15px}
+ .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.show{background:linear-gradient(160deg,#182537,#101824);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0;box-shadow:0 14px 35px #0005}
+.show h2{margin:0 0 8px;font-size:clamp(17px,2.4vw,23px);letter-spacing:.03em}
+.show .id{color:var(--muted);font-size:12px;margin-bottom:18px}
+.state{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-bottom:16px}
+.state .dot{width:8px;height:8px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.actions button{padding:15px 8px;font-size:15px}
+.play{background:var(--green)}.stop{background:var(--red)}
+.master{margin-top:18px;background:#241719;border:1px solid #633235;border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.master strong{font-size:16px}.master span{display:block;color:#c9a5a5;font-size:12px;margin-top:5px}
+.master button{background:#b92d36;padding:17px 24px;font-size:15px}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin:18px 2px}
+#message{margin-top:10px;color:#d8e4f3;font-size:13px;min-height:18px}
+@media(max-width:680px){body{padding:16px}.grid{grid-template-columns:1fr}.show{padding:18px}.master{align-items:stretch;flex-direction:column}.master button{width:100%}header{align-items:flex-start;flex-direction:column}.header-right{width:100%;justify-content:space-between}.clock{text-align:left}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>SHOW CONTROL</h1><div class="sub">QLC+ REMOTE LIGHTING</div></div>
+ <div class="header-right"><div class="clock"><div id="liveTime" class="clock-time">--:--:--</div><div id="liveDate" class="clock-label">LOCAL TIME</div></div><div class="status"><span id="dot" class="dot offline"></span><span id="connection">Not connected</span></div></div>
+</header>
+<section class="connect">
+ <label for="host">QLC+ COMPUTER IP ADDRESS</label>
+ <div class="connection-row">
+  <input id="host" placeholder="e.g. 192.168.1.100" autocomplete="off" spellcheck="false">
+  <button id="connectBtn" onclick="connect()">CONNECT</button>
+ </div>
+ <div id="message">Enter the IP address of the computer running QLC+.</div>
+</section>
+
+<section class="grid">
+ <article class="show">
+  <h2>COMEALIVE</h2><div class="id">SHOW 1 · FUNCTION ID 7</div>
+  <div class="state"><span id="dot-7" class="dot offline"></span><span id="state-7">Unknown</span></div>
+  <div class="actions"><button class="play" onclick="setShow(7,1)">▶ PLAY</button><button class="stop" onclick="setShow(7,0)">■ STOP</button></div>
+ </article>
+ <article class="show">
+  <h2>OUTRO</h2><div class="id">SHOW 2 · FUNCTION ID 53</div>
+  <div class="state"><span id="dot-53" class="dot offline"></span><span id="state-53">Unknown</span></div>
+  <div class="actions"><button class="play" onclick="setShow(53,1)">▶ PLAY</button><button class="stop" onclick="setShow(53,0)">■ STOP</button></div>
+ </article>
+ <article class="show">
+  <h2>COUNTDOWN</h2><div class="id">SHOW 3 · FUNCTION ID 69</div>
+  <div class="state"><span id="dot-69" class="dot offline"></span><span id="state-69">Unknown</span></div>
+  <div class="actions"><button class="play" onclick="setShow(69,1)">▶ PLAY</button><button class="stop" onclick="setShow(69,0)">■ STOP</button></div>
+ </article>
+</section>
+<section class="master">
+ <div><strong>STOP ALL THREE SHOWS</strong><span>Stops COMEALIVE, OUTRO and COUNTDOWN only.</span></div>
+ <button onclick="stopAll()">■ STOP ALL</button>
+</section>
+<p class="note">Keep QLC+ open with its web interface enabled. COUNTDOWN also sends the configured HTTP request when started or stopped. STOP ALL stops only the three show functions above; it does not stop other QLC+ functions.</p>
+</main>
+<script>
+let socket=null, poller=null;
+const ids=[7,53,69];
+const $=id=>document.getElementById(id);
+function updateClock(){
+ const now=new Date();
+ $('liveTime').textContent=now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+ $('liveDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+}
+updateClock();setInterval(updateClock,1000);
+function setConnection(online,text){
+ $('dot').className='dot '+(online?'online':'offline');
+ $('connection').textContent=text;
+}
+function message(text){$('message').textContent=text;}
+function connect(){
+ const host=$('host').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/:\d+$/,'');
+ if(!host){message('Enter the IP address of the QLC+ computer.');return;}
+ if(socket){try{socket.close();}catch(e){}}
+ clearInterval(poller);
+ setConnection(false,'Connecting…');message('Connecting to '+host+':9999 …');
+ try{socket=new WebSocket('ws://'+host+':9999/qlcplusWS');}
+ catch(e){setConnection(false,'Not connected');message('Could not create WebSocket: '+e.message);return;}
+ socket.onopen=()=>{
+  setConnection(true,'Connected');message('Connected. Reading show status…');
+  refresh();poller=setInterval(refresh,1500);
+ };
+ socket.onmessage=event=>{
+  const p=String(event.data).split('|');
+  if(p[0]!=='QLC+API')return;
+  if(p[1]==='getFunctionStatus'){
+   const id=p[2],status=p[3];
+   if(ids.includes(Number(id)))showState(Number(id),status);
+  }
+ };
+ socket.onerror=()=>{message('Connection error. Check the IP, QLC+ web access and Windows Firewall.');};
+ socket.onclose=()=>{clearInterval(poller);setConnection(false,'Not connected');message('Disconnected from QLC+.');ids.forEach(id=>showState(id,'Unknown'));};
+}
+function send(command){
+ if(!socket||socket.readyState!==WebSocket.OPEN){message('Not connected. Connect to QLC+ first.');return false;}
+ socket.send(command);return true;
+}
+function refresh(){ids.forEach(id=>send('QLC+API|getFunctionStatus|'+id));}
+async function countdownRequest(status){
+ const url=status===1?'http://192.168.0.51:6805/api/start':'http://192.168.0.51:6805/api/stop';
+ const options={method:'POST'};
+ if(status===1){
+  options.headers={'Content-Type':'application/json'};
+  options.body=JSON.stringify({mode:'newyear'});
+ }
+ try{
+  const response=await fetch(url,options);
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  message(status===1?'COUNTDOWN started and New Year request sent.':'COUNTDOWN stopped and stop request sent.');
+ }catch(error){
+  message('COUNTDOWN '+(status===1?'start':'stop')+' request failed: '+error.message+' (check that the API allows requests from this page).');
+ }
+}
+function setShow(id,status){
+ if(send('QLC+API|setFunctionStatus|'+id+'|'+status)){
+  message((status?'Starting ':'Stopping ')+({7:'COMEALIVE',53:'OUTRO',69:'COUNTDOWN'}[id])+'…');
+  if(id===69)countdownRequest(status);
+  setTimeout(()=>send('QLC+API|getFunctionStatus|'+id),250);
+ }
+}
+function stopAll(){
+ if(!confirm('Stop COMEALIVE, OUTRO and COUNTDOWN?'))return;
+ ids.forEach(id=>send('QLC+API|setFunctionStatus|'+id+'|0'));
+ countdownRequest(0);
+ message('Stop commands sent for all three shows.');
+ setTimeout(refresh,300);
+}
+</script>
+</body>
+</html>
