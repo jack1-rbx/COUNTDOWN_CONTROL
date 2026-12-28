@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countdown Display</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="display-page">
+<div id="display" class="display-content">
+  <div id="label" class="display-label">COUNTDOWN</div>
+  <div id="timer" class="timer">00:00:00</div>
+  <div id="message" class="display-message">READY</div>
+  <div id="celebration" class="celebration" aria-hidden="true">
+    <div class="confetti confetti-one">✦</div>
+    <div class="confetti confetti-two">✧</div>
+    <div class="confetti confetti-three">★</div>
+    <div class="celebration-title">HAPPY NEW YEAR!</div>
+    <div class="celebration-subtitle">🎉 ✨ 🎆 ✨ 🎉</div>
+  </div>
+</div>
+<script>
+let current = null;
+let serverOffset = 0;
+const timer = document.getElementById("timer");
+const label = document.getElementById("label");
+const message = document.getElementById("message");
+const celebration = document.getElementById("celebration");
+let celebrationShown = false;
+function pad(n) { return String(n).padStart(2, "0"); }
+function render(s) {
+  const key = `${s.mode}|${s.end_at}|${s.message}`;
+  if (key !== current) {
+    current = key;
+    serverOffset = s.server_time * 1000 - Date.now();
+  }
+  if (s.mode === "idle") {
+    celebration.classList.remove("show");
+    celebrationShown = false;
+    label.textContent = "COUNTDOWN";
+    timer.textContent = "00:00:00";
+    message.textContent = "READY";
+    return;
+  }
+  if (s.mode === "finished") {
+    label.textContent = "CELEBRATION";
+    timer.textContent = "";
+    message.textContent = "";
+    if (!celebrationShown) {
+      celebrationShown = true;
+      celebration.classList.add("show");
+    }
+    return;
+  }
+  const remaining = Math.max(0, s.end_at * 1000 - (Date.now() + serverOffset));
+  if (s.mode === "newyear") {
+    label.textContent = "HAPPY NEW YEAR";
+    const total = Math.floor(remaining / 1000);
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+    timer.textContent = days > 0 ? `${days}d ${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+    message.textContent = "COUNTING DOWN TO MIDNIGHT";
+  } else {
+    label.textContent = "GET READY";
+    const total = Math.ceil(remaining / 1000);
+    timer.textContent = `00:${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+    message.textContent = " ";
+  }
+}
+async function update() {
+  try {
+    const s = await (await fetch("/api/state", {cache: "no-store"})).json();
+    render(s);
+  } catch (e) {
+    message.textContent = "WAITING FOR CONNECTION";
+  }
+}
+setInterval(update, 100);
+update();
+</script>
+</body>
+</html>
