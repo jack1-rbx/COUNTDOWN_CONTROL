@@ -34,7 +34,7 @@ button:active{transform:scale(.98)}button:hover{filter:brightness(1.12)}
 .state .dot{width:8px;height:8px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .actions button{padding:15px 8px;font-size:15px}
-.play{background:var(--green)}.stop{background:var(--red)}
+.play{background:var(--green)}.stop{background:var(--red)}.test{background:#8a5bd6;grid-column:1/-1;padding:13px 8px;font-size:14px}
 .master{margin-top:18px;background:#241719;border:1px solid #633235;border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .master strong{font-size:16px}.master span{display:block;color:#c9a5a5;font-size:12px;margin-top:5px}
 .master button{background:#b92d36;padding:17px 24px;font-size:15px}
@@ -72,7 +72,7 @@ button:active{transform:scale(.98)}button:hover{filter:brightness(1.12)}
  <article class="show">
   <h2>COUNTDOWN</h2><div class="id">SHOW 3 · FUNCTION ID 69</div>
   <div class="state"><span id="dot-69" class="dot offline"></span><span id="state-69">Unknown</span></div>
-  <div class="actions"><button class="play" onclick="setShow(69,1)">▶ PLAY</button><button class="stop" onclick="setShow(69,0)">■ STOP</button></div>
+  <div class="actions"><button class="play" onclick="setShow(69,1)">▶ PLAY</button><button class="stop" onclick="setShow(69,0)">■ STOP</button><button class="test" onclick="testCountdown()">TEST · 5 SEC</button></div>
  </article>
 </section>
 <section class="master">
@@ -125,19 +125,26 @@ function send(command){
 }
 function refresh(){ids.forEach(id=>send('QLC+API|getFunctionStatus|'+id));}
 async function countdownRequest(status){
- const url=status===1?'http://192.168.0.51:6805/api/start':'http://192.168.0.51:6805/api/stop';
+ const starting=status===1||status==='test';
+ const url=starting?'http://192.168.0.51:6805/api/start':'http://192.168.0.51:6805/api/stop';
  const options={method:'POST'};
- if(status===1){
+ if(starting){
   options.headers={'Content-Type':'application/json'};
-  options.body=JSON.stringify({mode:'newyear'});
+  options.body=JSON.stringify({mode:status==='test'?'test_newyear':'newyear'});
  }
  try{
   const response=await fetch(url,options);
   if(!response.ok)throw new Error('HTTP '+response.status);
-  message(status===1?'COUNTDOWN started and New Year request sent.':'COUNTDOWN stopped and stop request sent.');
+  message(status==='test'?'QLC+ COUNTDOWN started with 5-second test.':status===1?'COUNTDOWN started and New Year request sent.':'COUNTDOWN stopped and stop request sent.');
  }catch(error){
   message('COUNTDOWN '+(status===1?'start':'stop')+' request failed: '+error.message+' (check that the API allows requests from this page).');
  }
+}
+function testCountdown(){
+ if(!send('QLC+API|setFunctionStatus|69|1'))return;
+ message('Starting QLC+ COUNTDOWN and 5-second test…');
+ countdownRequest('test');
+ setTimeout(()=>send('QLC+API|getFunctionStatus|69'),250);
 }
 function setShow(id,status){
  if(send('QLC+API|setFunctionStatus|'+id+'|'+status)){
