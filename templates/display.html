@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Countdown Display</title>
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=4">
 </head>
 <body class="display-page">
 <div id="display" class="display-content">
@@ -43,15 +43,15 @@ function render(s) {
     return;
   }
   if (s.mode === "finished") {
-    label.textContent = "CELEBRATION";
+    label.textContent = "HAPPY NEW YEAR!";
     timer.textContent = "";
     message.textContent = "";
-    if (!celebrationShown) {
-      celebrationShown = true;
-      celebration.classList.add("show");
-    }
+    celebrationShown = true;
+    celebration.classList.add("show");
     return;
   }
+  celebration.classList.remove("show");
+  celebrationShown = false;
   const remaining = Math.max(0, s.end_at * 1000 - (Date.now() + serverOffset));
   if (s.mode === "newyear") {
     label.textContent = "HAPPY NEW YEAR";
