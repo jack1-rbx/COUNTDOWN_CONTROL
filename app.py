@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from flask import Flask, jsonify, render_template, request
 from pathlib import Path
@@ -24,6 +23,7 @@ state = {
     "duration": None,
     "finished": False,
     "message": "READY",
+    "is_newyear": False,
 }
 
 def countdown_monitor():
@@ -64,13 +64,11 @@ def start_countdown():
         duration = None
         message = "NEW YEAR"
         is_newyear = True
-
     elif mode == "test_newyear":
         duration = 5
-        end_at = time.time() + 5
+        end_at = time.time() + duration
         message = "NEW YEAR"
         is_newyear = True
-
     else:
         try:
             duration = int(data.get("seconds"))
